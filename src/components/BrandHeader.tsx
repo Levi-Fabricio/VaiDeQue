@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Route } from 'lucide-react-native';
+import { BrandLogo } from './BrandLogo';
 import { colors } from '../theme/tokens';
 
 interface BrandHeaderProps {
@@ -12,7 +12,7 @@ export function BrandHeader({ rightText }: BrandHeaderProps) {
     <View style={styles.row}>
       <View style={styles.brand}>
         <View style={styles.badge}>
-          <Route size={16} color={colors.white} strokeWidth={2.4} />
+          <BrandLogo size={18} />
         </View>
         <Text style={styles.brandName}>VaiDeQuê?</Text>
       </View>

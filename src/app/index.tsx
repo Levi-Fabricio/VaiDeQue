@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Route } from 'lucide-react-native';
+import { BrandLogo } from '../components/BrandLogo';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
 import { showBootAppOpenAd } from '../services/ads';
@@ -140,7 +140,7 @@ export default function Splash() {
               { opacity: logoOpacity, transform: [{ scale: logoScale }] },
             ]}
           >
-            <Route size={40} color={colors.white} strokeWidth={2.3} />
+            <BrandLogo size={46} />
           </Animated.View>
         </View>
 
