@@ -1,0 +1,11 @@
+{
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
+      "android": { "buildType": "apk" },
+      "env": { "ADMOB_ANDROID_APP_ID": "ca-app-pub-3940256099942544~3347511713" }
+    }
+  }
+}
