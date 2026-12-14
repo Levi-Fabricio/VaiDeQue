@@ -40,7 +40,7 @@ export default function Home() {
   const savedVehicle = last ? vehicles[last] : null;
 
   return (
-    <Page>
+    <Page footer={<AdBannerSlot />}>
       <BrandHeader />
 
       <FadeSlideIn style={styles.greeting}>
@@ -110,8 +110,6 @@ export default function Home() {
           </Pressable>
         ))}
       </FadeSlideIn>
-
-      <AdBannerSlot />
     </Page>
   );
 }
