@@ -1,7 +1,8 @@
-import * as Notifications from 'expo-notifications';
+import type * as NotificationsTypes from 'expo-notifications';
 import { Hotfy } from '@hotfyllc/sdk';
 import { trackEvent } from './analytics';
 
+type NotificationsModule = typeof NotificationsTypes;
 type PushRouteResolver = (params: Record<string, unknown>) => string | null;
 type AttachPushOptions = Parameters<typeof Hotfy.attachPush>[0];
 type HotfyNotificationsAdapter = AttachPushOptions['notifications'];
@@ -15,7 +16,7 @@ const pushRoutes: Record<string, PushRouteResolver> = {
     typeof params.vehicle_id === 'string' ? `/detalhe?id=${params.vehicle_id}` : '/home',
 };
 
-function toResponseLike(response: Notifications.NotificationResponse) {
+function toResponseLike(response: NotificationsTypes.NotificationResponse) {
   return {
     notification: {
       request: {
@@ -28,26 +29,42 @@ function toResponseLike(response: Notifications.NotificationResponse) {
   };
 }
 
-const notificationsAdapter: HotfyNotificationsAdapter = {
-  requestPermissionsAsync: () => Notifications.requestPermissionsAsync(),
-  getDevicePushTokenAsync: () => Notifications.getDevicePushTokenAsync(),
-  setNotificationHandler: handler =>
-    Notifications.setNotificationHandler(handler as Notifications.NotificationHandler | null),
-  addNotificationResponseReceivedListener: listener =>
-    Notifications.addNotificationResponseReceivedListener(response => {
-      listener(toResponseLike(response));
-    }),
-  getLastNotificationResponseAsync: async () => {
-    const response = await Notifications.getLastNotificationResponseAsync();
-    return response ? toResponseLike(response) : null;
-  },
-};
+function loadNotificationsModule(): NotificationsModule | null {
+  try {
+    // Carregamento sob demanda para não quebrar builds antigas sem o módulo nativo.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('expo-notifications') as NotificationsModule;
+  } catch {
+    console.info('[Push] Módulo nativo expo-notifications aguarda nova build Android.');
+    return null;
+  }
+}
+
+function createAdapter(mod: NotificationsModule): HotfyNotificationsAdapter {
+  return {
+    requestPermissionsAsync: () => mod.requestPermissionsAsync(),
+    getDevicePushTokenAsync: () => mod.getDevicePushTokenAsync(),
+    setNotificationHandler: handler =>
+      mod.setNotificationHandler(handler as NotificationsTypes.NotificationHandler | null),
+    addNotificationResponseReceivedListener: listener =>
+      mod.addNotificationResponseReceivedListener(response => {
+        listener(toResponseLike(response));
+      }),
+    getLastNotificationResponseAsync: async () => {
+      const response = await mod.getLastNotificationResponseAsync();
+      return response ? toResponseLike(response) : null;
+    },
+  };
+}
 
 /** Conecta o módulo de notificações ao SDK da Hotfy para registro de token e deep link. */
 export function attachHotfyPush(navigate: (path: string) => void): () => void {
+  const mod = loadNotificationsModule();
+  if (!mod) return () => {};
+
   try {
     return Hotfy.attachPush({
-      notifications: notificationsAdapter,
+      notifications: createAdapter(mod),
       navigate,
       routes: pushRoutes,
       requestPermission: true,
