@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 import type * as NotificationsTypes from 'expo-notifications';
 import { Hotfy } from '@hotfyllc/sdk';
@@ -7,6 +8,8 @@ type NotificationsModule = typeof NotificationsTypes;
 type PushRouteResolver = (params: Record<string, unknown>) => string | null;
 type AttachPushOptions = Parameters<typeof Hotfy.attachPush>[0];
 type HotfyNotificationsAdapter = AttachPushOptions['notifications'];
+
+export type PushPermissionState = 'granted' | 'denied' | 'undetermined' | 'unavailable';
 
 const pushRoutes: Record<string, PushRouteResolver> = {
   home: () => '/home',
@@ -62,7 +65,7 @@ function createAdapter(mod: NotificationsModule): HotfyNotificationsAdapter {
   };
 }
 
-/** Conecta o módulo de notificações ao SDK da Hotfy para registro de token e deep link. */
+/** Conecta o módulo de notificações ao SDK da Hotfy sem pedir permissão logo no boot. */
 export function attachHotfyPush(navigate: (path: string) => void): () => void {
   const mod = loadNotificationsModule();
   if (!mod) return () => {};
@@ -72,7 +75,7 @@ export function attachHotfyPush(navigate: (path: string) => void): () => void {
       notifications: createAdapter(mod),
       navigate,
       routes: pushRoutes,
-      requestPermission: true,
+      requestPermission: false,
       foreground: 'banner',
       coldStart: 'track',
       onOpen: data => {
@@ -84,6 +87,38 @@ export function attachHotfyPush(navigate: (path: string) => void): () => void {
     });
   } catch {
     return () => {};
+  }
+}
+
+/** Consulta o status atual da permissão de notificações sem abrir o prompt do sistema. */
+export async function getPushPermissionStatus(): Promise<PushPermissionState> {
+  const mod = loadNotificationsModule();
+  if (!mod) return 'unavailable';
+  try {
+    const { status } = await mod.getPermissionsAsync();
+    return status;
+  } catch {
+    return 'unavailable';
+  }
+}
+
+/** Solicita permissão de notificação em momento contextual e sincroniza o token na Hotfy. */
+export async function requestPushPermission(): Promise<boolean> {
+  const mod = loadNotificationsModule();
+  if (!mod) return false;
+
+  try {
+    const { status } = await mod.requestPermissionsAsync();
+    if (status !== 'granted') return false;
+
+    const { data: token } = await mod.getDevicePushTokenAsync();
+    if (typeof token === 'string' && token.length > 0) {
+      Hotfy.setNativeToken(token, Platform.OS === 'ios' ? 'ios' : 'android');
+    }
+    trackEvent('push_permission_granted');
+    return true;
+  } catch {
+    return false;
   }
 }
 
