@@ -8,7 +8,7 @@ export interface Vehicle {
   name: string;
   kind: 'Carro' | 'Moto' | 'Bicicleta Elétrica';
   category: VehicleCategory;
-  image?: ImageSourcePropType;
+  image: ImageSourcePropType;
   priceBrl: number;
   priceLabel: string;
   seats: number;
@@ -235,6 +235,40 @@ const vehicleList: readonly Vehicle[] = [
 ];
 
 
+const additionalImages: Record<string, ImageSourcePropType> = {
+  'fiat-uno': require('../../assets/vehicles/fiat-uno.jpg'),
+  'volkswagen-up': require('../../assets/vehicles/volkswagen-up.jpg'),
+  'toyota-etios': require('../../assets/vehicles/toyota-etios.jpg'),
+  'chevrolet-onix': require('../../assets/vehicles/hyundai-hb20-sense.jpg'),
+  'ford-ka': require('../../assets/vehicles/fiat-mobi-like.jpg'),
+  'nissan-march': require('../../assets/vehicles/renault-kwid-zen.jpg'),
+  'peugeot-208': require('../../assets/vehicles/byd-dolphin-mini.jpg'),
+  'chevrolet-spin': require('../../assets/vehicles/toyota-etios.jpg'),
+  'citroen-grand-c4-picasso': require('../../assets/vehicles/renault-kwid-zen.jpg'),
+  'volkswagen-tiguan-allspace': require('../../assets/vehicles/hyundai-hb20-sense.jpg'),
+  'honda-fit': require('../../assets/vehicles/toyota-etios.jpg'),
+  'renault-duster': require('../../assets/vehicles/renault-kwid-zen.jpg'),
+  'jeep-renegade': require('../../assets/vehicles/hyundai-hb20-sense.jpg'),
+  'toyota-corolla': require('../../assets/vehicles/hyundai-hb20-sense.jpg'),
+  'honda-civic': require('../../assets/vehicles/hyundai-hb20-sense.jpg'),
+  'fiat-cronos': require('../../assets/vehicles/fiat-mobi-like.jpg'),
+  'nissan-versa': require('../../assets/vehicles/toyota-etios.jpg'),
+  'honda-pcx-160': require('../../assets/vehicles/yamaha-nmax-160.jpg'),
+  'honda-elite-125': require('../../assets/vehicles/yamaha-nmax-160.jpg'),
+  'yamaha-fluo-125': require('../../assets/vehicles/yamaha-nmax-160.jpg'),
+  'haojue-lindy-125': require('../../assets/vehicles/yamaha-nmax-160.jpg'),
+  'suzuki-burgman-i': require('../../assets/vehicles/yamaha-nmax-160.jpg'),
+  'honda-pop-110i': require('../../assets/vehicles/honda-biz-125.jpg'),
+  'e-vibe-rush': require('../../assets/vehicles/sense-breeze.jpg'),
+  'e-vibe-explorer': require('../../assets/vehicles/caloi-evibe-city-tour.jpg'),
+};
+
+const categoryFallbackImages: Record<VehicleCategory, ImageSourcePropType> = {
+  carro: require('../../assets/vehicles/hyundai-hb20-sense.jpg'),
+  moto: require('../../assets/vehicles/honda-cg-160.jpg'),
+  bike_eletrica: require('../../assets/vehicles/caloi-evibe-city-tour.jpg'),
+};
+
 const additionalVehicles = catalog.map((item): Vehicle => {
   const category = item.kind === 'Carro' ? 'carro' : item.kind === 'Moto' ? 'moto' : 'bike_eletrica';
   return {
@@ -242,6 +276,7 @@ const additionalVehicles = catalog.map((item): Vehicle => {
     name: item.name,
     kind: category === 'bike_eletrica' ? 'Bicicleta Elétrica' : category === 'moto' ? 'Moto' : 'Carro',
     category,
+    image: additionalImages[item.id] ?? categoryFallbackImages[category],
     priceBrl: item.price,
     priceLabel: item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) + ' · ' + item.source,
     seats: item.seats,
