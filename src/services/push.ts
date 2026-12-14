@@ -1,3 +1,4 @@
+import { requireOptionalNativeModule } from 'expo-modules-core';
 import type * as NotificationsTypes from 'expo-notifications';
 import { Hotfy } from '@hotfyllc/sdk';
 import { trackEvent } from './analytics';
@@ -30,12 +31,16 @@ function toResponseLike(response: NotificationsTypes.NotificationResponse) {
 }
 
 function loadNotificationsModule(): NotificationsModule | null {
+  if (!requireOptionalNativeModule('ExpoPushTokenManager')) {
+    console.info('[Push] Módulo nativo expo-notifications aguarda nova build Android.');
+    return null;
+  }
+
   try {
     // Carregamento sob demanda para não quebrar builds antigas sem o módulo nativo.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('expo-notifications') as NotificationsModule;
   } catch {
-    console.info('[Push] Módulo nativo expo-notifications aguarda nova build Android.');
     return null;
   }
 }
