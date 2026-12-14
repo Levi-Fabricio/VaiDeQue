@@ -10,7 +10,7 @@ export default function Onboarding() {
     catch { Alert.alert('Não foi possível salvar. Tente novamente.'); }
   }
   return <Page title={second ? 'Como funciona' : 'VaiDeQuê?'}>
-    <Text>{second ? 'Responda ao quiz para comparar veículos e consultar seus detalhes.' : 'Encontre um carro ou uma moto para os deslocamentos do seu dia a dia.'}</Text>
+    <Text>{second ? 'Responda a 5 perguntas rápidas para comparar carros, motos e bikes elétricas.' : 'Encontre carro, moto ou bicicleta elétrica ideal para o seu dia a dia.'}</Text>
     <Button title={second ? 'Começar quiz' : 'Continuar'} onPress={second ? start : () => setSecond(true)} />
     {second && <Button title="Voltar" onPress={() => setSecond(false)} />}
   </Page>;
