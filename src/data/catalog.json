@@ -1,27 +1,5 @@
 [
   {
-    "id": "fiat-mobi",
-    "name": "Fiat Mobi",
-    "kind": "Carro",
-    "price": 43000,
-    "seats": 5,
-    "use": "cidade",
-    "url": "https://lista.mercadolivre.com.br/fiat-mobi",
-    "source": "Valor ilustrativo do catálogo",
-    "detail": "Perfil urbano para o deslocamento diário."
-  },
-  {
-    "id": "renault-kwid",
-    "name": "Renault Kwid",
-    "kind": "Carro",
-    "price": 44000,
-    "seats": 5,
-    "use": "cidade",
-    "url": "https://lista.mercadolivre.com.br/renault-kwid",
-    "source": "Valor ilustrativo do catálogo",
-    "detail": "Perfil urbano para o deslocamento diário."
-  },
-  {
     "id": "fiat-uno",
     "name": "Fiat Uno",
     "kind": "Carro",
@@ -40,17 +18,6 @@
     "seats": 4,
     "use": "cidade",
     "url": "https://lista.mercadolivre.com.br/volkswagen-up",
-    "source": "Valor ilustrativo do catálogo",
-    "detail": "Perfil urbano para o deslocamento diário."
-  },
-  {
-    "id": "hyundai-hb20",
-    "name": "Hyundai HB20",
-    "kind": "Carro",
-    "price": 62000,
-    "seats": 5,
-    "use": "cidade",
-    "url": "https://lista.mercadolivre.com.br/hyundai-hb20",
     "source": "Valor ilustrativo do catálogo",
     "detail": "Perfil urbano para o deslocamento diário."
   },
@@ -220,28 +187,6 @@
     "detail": "Perfil para trajetos em estrada."
   },
   {
-    "id": "honda-cg-160",
-    "name": "Honda CG 160",
-    "kind": "Moto",
-    "price": 16500,
-    "seats": 2,
-    "use": "cidade",
-    "url": "https://lista.mercadolivre.com.br/honda-cg-160",
-    "source": "Valor ilustrativo do catálogo",
-    "detail": "Perfil urbano para o deslocamento diário."
-  },
-  {
-    "id": "honda-biz-125",
-    "name": "Honda Biz 125",
-    "kind": "Moto",
-    "price": 14300,
-    "seats": 2,
-    "use": "cidade",
-    "url": "https://lista.mercadolivre.com.br/honda-biz-125",
-    "source": "Valor ilustrativo do catálogo",
-    "detail": "Perfil urbano para o deslocamento diário."
-  },
-  {
     "id": "honda-pop-110i",
     "name": "Honda Pop 110i",
     "kind": "Moto",
@@ -271,17 +216,6 @@
     "seats": 2,
     "use": "cidade",
     "url": "https://lista.mercadolivre.com.br/honda-pcx-160",
-    "source": "Valor ilustrativo do catálogo",
-    "detail": "Perfil urbano para o deslocamento diário."
-  },
-  {
-    "id": "yamaha-nmax-160",
-    "name": "Yamaha NMax 160",
-    "kind": "Moto",
-    "price": 20300,
-    "seats": 2,
-    "use": "cidade",
-    "url": "https://lista.mercadolivre.com.br/yamaha-nmax-160",
     "source": "Valor ilustrativo do catálogo",
     "detail": "Perfil urbano para o deslocamento diário."
   },
