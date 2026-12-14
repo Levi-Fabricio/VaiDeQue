@@ -4,7 +4,7 @@ Aplicativo Android que recomenda carros e motos a partir da rotina, do orçament
 
 ## Estado atual
 
-Etapa 1 implementada com Expo Router. No primeiro uso, percorra as duas páginas de onboarding e as três perguntas do quiz. Voltar preserva a resposta marcada. Abra o detalhe do veículo, retorne ao resultado e siga para a home. Feche e reabra para conferir o último resultado ou refazer o quiz. O catálogo e a seleção são demonstrativos, com um carro e uma moto.
+Base Expo com React Native e TypeScript. A tela inicial exibe apenas o nome do app. As funcionalidades abaixo compõem o escopo a implementar.
 
 ## Fluxo e critérios de aceite
 
