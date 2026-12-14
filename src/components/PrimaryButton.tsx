@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius } from '../theme/tokens';
 
 interface ActionButtonProps {
@@ -10,7 +10,7 @@ interface ActionButtonProps {
   icon?: ReactNode;
 }
 
-/** Botão estilizado seguindo os padrões de toque e cores do VaiDeQuê?. */
+/** Botão estilizado com feedback tátil de escala e cores do VaiDeQuê?. */
 export function ActionButton({
   title,
   onPress,
@@ -18,26 +18,47 @@ export function ActionButton({
   disabled = false,
   icon,
 }: ActionButtonProps) {
+  const [scale] = useState(() => new Animated.Value(1));
+
+  function animateTo(toValue: number) {
+    Animated.spring(scale, {
+      toValue,
+      speed: 40,
+      bounciness: 4,
+      useNativeDriver: true,
+    }).start();
+  }
+
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        styles[variant],
-        disabled && styles.disabled,
-        pressed && !disabled && styles.pressed,
-      ]}
-    >
-      <View style={styles.content}>
-        <Text style={[styles.label, styles[`${variant}Label`], disabled && styles.disabledLabel]}>
-          {title}
-        </Text>
-        {icon}
-      </View>
-    </Pressable>
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        onPressIn={() => {
+          if (!disabled) animateTo(0.97);
+        }}
+        onPressOut={() => {
+          if (!disabled) animateTo(1);
+        }}
+        style={({ pressed }) => [
+          styles.base,
+          styles[variant],
+          disabled && styles.disabled,
+          pressed && !disabled && styles.pressed,
+        ]}
+      >
+        <View style={styles.content}>
+          <Text
+            style={[styles.label, styles[`${variant}Label`], disabled && styles.disabledLabel]}
+          >
+            {title}
+          </Text>
+          {icon}
+        </View>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -74,7 +95,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.progressTrack,
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.9,
   },
   label: {
     fontSize: 15,

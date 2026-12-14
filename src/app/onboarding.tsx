@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowRight, Bike, Car, CheckCircle2, Gauge, SlidersHorizontal } from 'lucide-react-native';
+import { FadeSlideIn } from '../components/AnimatedSection';
 import { BrandHeader } from '../components/BrandHeader';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
@@ -25,7 +26,7 @@ export default function Onboarding() {
       <View style={styles.container}>
         <BrandHeader rightText={second ? '02 / 02' : '01 / 02'} />
 
-        <View style={[styles.heroCard, second ? styles.heroGreen : styles.heroBlue]}>
+        <FadeSlideIn triggerKey={second ? 'step-2' : 'step-1'} style={[styles.heroCard, second ? styles.heroGreen : styles.heroBlue]}>
           {second ? (
             <View style={styles.quizPreview}>
               <View style={styles.previewBadge}>
@@ -58,9 +59,9 @@ export default function Onboarding() {
               </View>
             </View>
           )}
-        </View>
+        </FadeSlideIn>
 
-        <View style={styles.copy}>
+        <FadeSlideIn delay={90} triggerKey={second ? 'copy-2' : 'copy-1'} style={styles.copy}>
           <Text style={styles.eyebrow}>{second ? 'O QUIZ' : 'BOAS-VINDAS'}</Text>
           <Text style={styles.title}>{second ? 'Como funciona' : 'Mobilidade sob medida'}</Text>
           <Text style={styles.description}>
@@ -68,7 +69,7 @@ export default function Onboarding() {
               ? 'Responda 5 perguntas rápidas sobre rotina, orçamento e espaço para comparar opções.'
               : 'Encontre carro, moto ou bicicleta elétrica ideal para os deslocamentos do seu dia a dia.'}
           </Text>
-        </View>
+        </FadeSlideIn>
 
         <View style={styles.dots}>
           <View style={[styles.dot, !second && styles.dotActive]} />

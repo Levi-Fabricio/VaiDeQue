@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
-import { Alert, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Animated, BackHandler, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle } from 'lucide-react-native';
+import { FadeSlideIn } from '../components/AnimatedSection';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
 import { isQuizComplete, quizQuestions, type QuizAnswers } from '../data/quiz';
@@ -13,9 +14,19 @@ export default function Quiz() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Partial<QuizAnswers>>({});
   const [canGoBack, setCanGoBack] = useState(false);
+  const [progressAnim] = useState(() => new Animated.Value(1 / quizQuestions.length));
 
   const question = quizQuestions[step];
   const selected = answers[question.key];
+
+  useEffect(() => {
+    Animated.timing(progressAnim, {
+      toValue: (step + 1) / quizQuestions.length,
+      duration: 280,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [progressAnim, step]);
 
   useFocusEffect(
     useCallback(() => {
@@ -86,21 +97,26 @@ export default function Quiz() {
         accessibilityValue={{ min: 0, max: quizQuestions.length, now: step + 1 }}
         style={styles.progressTrack}
       >
-        <View
+        <Animated.View
           style={[
             styles.progressFill,
-            { width: `${(100 * (step + 1)) / quizQuestions.length}%` },
+            {
+              width: progressAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: ['0%', '100%'],
+              }),
+            },
           ]}
         />
       </View>
 
-      <View style={styles.headerCopy}>
+      <FadeSlideIn triggerKey={`q-${step}`} style={styles.headerCopy}>
         <Text style={styles.eyebrow}>SUA ROTINA</Text>
         <Text style={styles.title}>{question.title}</Text>
         <Text style={styles.hint}>Escolha uma opção.</Text>
-      </View>
+      </FadeSlideIn>
 
-      <View style={styles.optionsList}>
+      <FadeSlideIn delay={70} triggerKey={`opts-${step}`} style={styles.optionsList}>
         {question.options.map(option => {
           const isSelected = selected === option.id;
           return (
@@ -126,7 +142,7 @@ export default function Quiz() {
             </Pressable>
           );
         })}
-      </View>
+      </FadeSlideIn>
 
       <ActionButton
         disabled={!selected}

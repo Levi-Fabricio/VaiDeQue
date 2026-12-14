@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Check, ChevronRight, Sparkles } from 'lucide-react-native';
 import { AdBannerSlot } from '../components/AdBannerSlot';
+import { FadeSlideIn } from '../components/AnimatedSection';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
 import { VehicleBadge } from '../components/VehicleIcon';
@@ -35,12 +36,12 @@ export default function Result() {
 
   return (
     <Page>
-      <View style={styles.header}>
+      <FadeSlideIn style={styles.header}>
         <Text style={styles.eyebrow}>RECOMENDAÇÃO PERSONALIZADA</Text>
         <Text style={styles.title}>Seu resultado</Text>
-      </View>
+      </FadeSlideIn>
 
-      <View style={styles.heroCard}>
+      <FadeSlideIn delay={90} style={styles.heroCard}>
         <View style={styles.bestRow}>
           <View style={styles.bestLabel}>
             <Sparkles size={14} color={colors.primary} />
@@ -82,10 +83,10 @@ export default function Result() {
           title="Ver detalhes"
           onPress={() => router.push({ pathname: '/detalhe', params: { id: vehicle.id } })}
         />
-      </View>
+      </FadeSlideIn>
 
       {alternatives.length > 0 ? (
-        <View style={styles.altSection}>
+        <FadeSlideIn delay={180} style={styles.altSection}>
           <Text style={styles.altTitle}>Outras opções compatíveis</Text>
           {alternatives.map((item, idx) => (
             <Pressable
@@ -111,7 +112,7 @@ export default function Result() {
               </View>
             </Pressable>
           ))}
-        </View>
+        </FadeSlideIn>
       ) : null}
 
       <ActionButton

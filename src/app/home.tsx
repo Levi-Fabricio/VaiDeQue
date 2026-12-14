@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Check, ChevronRight, RotateCcw } from 'lucide-react-native';
 import { AdBannerSlot } from '../components/AdBannerSlot';
+import { FadeSlideIn } from '../components/AnimatedSection';
 import { BrandHeader } from '../components/BrandHeader';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
@@ -40,13 +41,13 @@ export default function Home() {
     <Page>
       <BrandHeader />
 
-      <View style={styles.greeting}>
+      <FadeSlideIn style={styles.greeting}>
         <Text style={styles.title}>Olá! Bora de quê?</Text>
         <Text style={styles.subtitle}>O próximo trajeto começa por aqui.</Text>
-      </View>
+      </FadeSlideIn>
 
       {savedVehicle ? (
-        <View style={styles.darkCard}>
+        <FadeSlideIn delay={80} style={styles.darkCard}>
           <View style={styles.darkCardHeader}>
             <Text style={styles.darkCardTitle}>Seu último resultado</Text>
             <View style={styles.savedPill}>
@@ -70,7 +71,7 @@ export default function Home() {
             variant="onDark"
             onPress={() => router.push({ pathname: '/resultado', params: { id: savedVehicle.id } })}
           />
-        </View>
+        </FadeSlideIn>
       ) : null}
 
       {error ? (
@@ -89,7 +90,7 @@ export default function Home() {
         <Text style={styles.sectionSubtitle}>Carros, motos e bicicletas elétricas para comparar.</Text>
       </View>
 
-      <View style={styles.catalogList}>
+      <FadeSlideIn delay={150} style={styles.catalogList}>
         {allVehicles.map(vehicle => (
           <Pressable
             key={vehicle.id}
@@ -106,7 +107,7 @@ export default function Home() {
             <ChevronRight size={18} color={colors.textMuted} />
           </Pressable>
         ))}
-      </View>
+      </FadeSlideIn>
 
       <AdBannerSlot />
     </Page>

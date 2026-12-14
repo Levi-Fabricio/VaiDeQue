@@ -1,6 +1,7 @@
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react-native';
+import { FadeSlideIn } from '../components/AnimatedSection';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
 import { VehicleBadge } from '../components/VehicleIcon';
@@ -27,14 +28,14 @@ export default function Detail() {
         <Text style={styles.eyebrow}>MOBILIDADE URBANA</Text>
       </View>
 
-      <View style={styles.heroCard}>
+      <FadeSlideIn style={styles.heroCard}>
         <VehicleBadge category={vehicle.category} size="lg" />
         <Text style={styles.categoryTag}>{vehicle.kind.toUpperCase()}</Text>
         <Text style={styles.title}>{vehicle.name}</Text>
         <Text style={styles.subtitle}>{vehicle.highlight}</Text>
-      </View>
+      </FadeSlideIn>
 
-      <View style={styles.section}>
+      <FadeSlideIn delay={80} style={styles.section}>
         <Text style={styles.sectionTitle}>Ficha técnica</Text>
         <View style={styles.grid}>
           <View style={styles.specCard}>
@@ -52,9 +53,9 @@ export default function Detail() {
             <Text style={styles.specValue}>{vehicle.rangeOrEconomy}</Text>
           </View>
         </View>
-      </View>
+      </FadeSlideIn>
 
-      <View style={styles.section}>
+      <FadeSlideIn delay={160} style={styles.section}>
         <Text style={styles.sectionTitle}>Por que combina com você</Text>
         <View style={styles.aboutCard}>
           <View style={styles.bulletRow}>
@@ -62,7 +63,7 @@ export default function Detail() {
             <Text style={styles.aboutText}>{vehicle.detail}</Text>
           </View>
         </View>
-      </View>
+      </FadeSlideIn>
 
       <ActionButton
         title="Visitar fabricante"
