@@ -10,6 +10,7 @@ import { ActionButton } from '../components/PrimaryButton';
 import { VehicleBadge } from '../components/VehicleIcon';
 import { allVehicles, vehicles, type VehicleId } from '../data/vehicles';
 import { lastResult } from '../services/session';
+import { trackScreenView } from '../services/analytics';
 import { colors, radius } from '../theme/tokens';
 
 export default function Home() {
@@ -18,6 +19,7 @@ export default function Home() {
 
   useFocusEffect(
     useCallback(() => {
+      trackScreenView('Home');
       let active = true;
       lastResult()
         .then(value => {

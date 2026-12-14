@@ -10,11 +10,23 @@ import { VehicleBadge } from '../components/VehicleIcon';
 import { isVehicleId, vehicles } from '../data/vehicles';
 import { recommendVehicles, type RankedVehicle } from '../services/recommendation';
 import { lastAnswers } from '../services/session';
+import { trackEvent, trackScreenView } from '../services/analytics';
 import { colors, radius } from '../theme/tokens';
 
 export default function Result() {
   const { id } = useLocalSearchParams();
   const [ranked, setRanked] = useState<RankedVehicle[]>([]);
+
+  useEffect(() => {
+    if (!isVehicleId(id)) return;
+    const target = vehicles[id];
+    trackScreenView('Resultado', { vehicleId: target.id });
+    trackEvent('recommendation_viewed', {
+      vehicleId: target.id,
+      vehicleName: target.name,
+      category: target.category,
+    });
+  }, [id]);
 
   useEffect(() => {
     let active = true;

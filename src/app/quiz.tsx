@@ -8,6 +8,7 @@ import { ActionButton } from '../components/PrimaryButton';
 import { isQuizComplete, quizQuestions, type QuizAnswers } from '../data/quiz';
 import { recommendVehicles } from '../services/recommendation';
 import { saveResult } from '../services/session';
+import { trackEvent, trackScreenView } from '../services/analytics';
 import { colors, radius } from '../theme/tokens';
 
 export default function Quiz() {
@@ -18,6 +19,14 @@ export default function Quiz() {
 
   const question = quizQuestions[step];
   const selected = answers[question.key];
+
+  useEffect(() => {
+    trackScreenView('Quiz', { step: step + 1, questionKey: question.key });
+  }, [question.key, step]);
+
+  useEffect(() => {
+    trackEvent('quiz_started');
+  }, []);
 
   useEffect(() => {
     Animated.timing(progressAnim, {
@@ -45,6 +54,16 @@ export default function Quiz() {
   }
 
   async function advance() {
+    const selectedOption = question.options.find(item => item.id === selected);
+    if (selectedOption) {
+      trackEvent('quiz_question_answered', {
+        step: step + 1,
+        questionKey: question.key,
+        answerId: selectedOption.id,
+        answerLabel: selectedOption.label,
+      });
+    }
+
     if (step < quizQuestions.length - 1) {
       setStep(step + 1);
       return;
@@ -54,6 +73,7 @@ export default function Quiz() {
 
     const outcome = recommendVehicles(answers);
     if (outcome.ranked.length === 0) {
+      trackEvent('quiz_empty_result', { reason: outcome.emptyReason });
       Alert.alert(
         'Nenhum veículo compatível',
         outcome.emptyReason ?? 'Revise suas respostas para encontrar uma opção.',
@@ -61,10 +81,16 @@ export default function Quiz() {
       return;
     }
 
-    const bestId = outcome.ranked[0].vehicle.id;
+    const top = outcome.ranked[0];
     try {
-      await saveResult(bestId, answers);
-      router.replace({ pathname: '/resultado', params: { id: bestId } });
+      await saveResult(top.vehicle.id, answers);
+      trackEvent('quiz_completed', {
+        recommendedVehicleId: top.vehicle.id,
+        recommendedVehicleName: top.vehicle.name,
+        category: top.vehicle.category,
+        matchPercent: top.matchPercent,
+      });
+      router.replace({ pathname: '/resultado', params: { id: top.vehicle.id } });
     } catch {
       Alert.alert('Não foi possível salvar. Tente novamente.');
     }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowRight, Bike, Car, CheckCircle2, Gauge, SlidersHorizontal } from 'lucide-react-native';
@@ -7,14 +7,24 @@ import { BrandHeader } from '../components/BrandHeader';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
 import { finishOnboarding } from '../services/session';
+import { trackEvent, trackScreenView } from '../services/analytics';
 import { colors, radius } from '../theme/tokens';
 
 export default function Onboarding() {
   const [second, setSecond] = useState(false);
 
+  useEffect(() => {
+    trackScreenView('Onboarding', { step: second ? 2 : 1 });
+  }, [second]);
+
+  useEffect(() => {
+    trackEvent('onboarding_started');
+  }, []);
+
   async function start() {
     try {
       await finishOnboarding();
+      trackEvent('onboarding_completed');
       router.replace('/quiz');
     } catch {
       Alert.alert('Não foi possível salvar. Tente novamente.');

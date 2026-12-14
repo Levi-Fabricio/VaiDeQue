@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react-native';
@@ -6,10 +7,23 @@ import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
 import { VehicleBadge } from '../components/VehicleIcon';
 import { isVehicleId, vehicles } from '../data/vehicles';
+import { trackEvent, trackScreenView } from '../services/analytics';
 import { colors, radius } from '../theme/tokens';
 
 export default function Detail() {
   const { id } = useLocalSearchParams();
+
+  useEffect(() => {
+    if (!isVehicleId(id)) return;
+    const current = vehicles[id];
+    trackScreenView('Detalhes', { vehicleId: current.id });
+    trackEvent('vehicle_detail_viewed', {
+      vehicleId: current.id,
+      vehicleName: current.name,
+      category: current.category,
+    });
+  }, [id]);
+
   if (!isVehicleId(id)) return <Redirect href="/" />;
 
   const vehicle = vehicles[id];
@@ -74,9 +88,15 @@ export default function Detail() {
 
       <ActionButton
         title="Visitar fabricante"
-        onPress={() =>
-          Linking.openURL(vehicle.url).catch(() => Alert.alert('Falha ao abrir o link.'))
-        }
+        onPress={() => {
+          trackEvent('external_link_clicked', {
+            vehicleId: vehicle.id,
+            vehicleName: vehicle.name,
+            category: vehicle.category,
+            url: vehicle.url,
+          });
+          Linking.openURL(vehicle.url).catch(() => Alert.alert('Falha ao abrir o link.'));
+        }}
         icon={<ExternalLink size={17} color={colors.white} strokeWidth={2.3} />}
       />
     </Page>
