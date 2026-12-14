@@ -6,9 +6,10 @@ import { FadeSlideIn } from '../components/AnimatedSection';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
 import { isQuizComplete, quizQuestions, type QuizAnswers } from '../data/quiz';
+import { preloadQuizInterstitial, showQuizInterstitial } from '../services/ads';
+import { trackEvent, trackScreenView } from '../services/analytics';
 import { recommendVehicles } from '../services/recommendation';
 import { saveResult } from '../services/session';
-import { trackEvent, trackScreenView } from '../services/analytics';
 import { colors, radius } from '../theme/tokens';
 
 export default function Quiz() {
@@ -26,6 +27,7 @@ export default function Quiz() {
 
   useEffect(() => {
     trackEvent('quiz_started');
+    preloadQuizInterstitial();
   }, []);
 
   useEffect(() => {
@@ -90,6 +92,7 @@ export default function Quiz() {
         category: top.vehicle.category,
         matchPercent: top.matchPercent,
       });
+      await showQuizInterstitial();
       router.replace({ pathname: '/resultado', params: { id: top.vehicle.id } });
     } catch {
       Alert.alert('Não foi possível salvar. Tente novamente.');

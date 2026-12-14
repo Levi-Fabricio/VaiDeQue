@@ -47,7 +47,7 @@ export default function Result() {
   const alternatives = ranked.filter(item => item.vehicle.id !== vehicle.id).slice(0, 2);
 
   return (
-    <Page>
+    <Page footer={<AdBannerSlot />}>
       <FadeSlideIn style={styles.header}>
         <Text style={styles.eyebrow}>RECOMENDAÇÃO PERSONALIZADA</Text>
         <Text style={styles.title}>Seu resultado</Text>
@@ -136,8 +136,6 @@ export default function Result() {
         variant="outline"
         onPress={() => router.dismissTo('/home')}
       />
-
-      <AdBannerSlot />
     </Page>
   );
 }
