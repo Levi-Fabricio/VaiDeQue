@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { Check, ChevronRight, Sparkles } from 'lucide-react-native';
+import { Bell, Check, ChevronRight, Sparkles } from 'lucide-react-native';
 import { AdBannerSlot } from '../components/AdBannerSlot';
 import { FadeSlideIn } from '../components/AnimatedSection';
 import { Page } from '../components/Page';
@@ -9,6 +9,7 @@ import { ActionButton } from '../components/PrimaryButton';
 import { VehicleBadge } from '../components/VehicleIcon';
 import { isVehicleId, vehicles } from '../data/vehicles';
 import { recommendVehicles, type RankedVehicle } from '../services/recommendation';
+import { getPushPermissionStatus, requestPushPermission } from '../services/push';
 import { lastAnswers } from '../services/session';
 import { trackEvent, trackScreenView } from '../services/analytics';
 import { colors, radius } from '../theme/tokens';
@@ -16,6 +17,19 @@ import { colors, radius } from '../theme/tokens';
 export default function Result() {
   const { id } = useLocalSearchParams();
   const [ranked, setRanked] = useState<RankedVehicle[]>([]);
+  const [showPushPrompt, setShowPushPrompt] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getPushPermissionStatus().then(status => {
+      if (active && status === 'undetermined') {
+        setShowPushPrompt(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isVehicleId(id)) return;
@@ -128,6 +142,25 @@ export default function Result() {
               </View>
             </Pressable>
           ))}
+        </FadeSlideIn>
+      ) : null}
+
+      {showPushPrompt ? (
+        <FadeSlideIn delay={150} style={styles.pushCard}>
+          <View style={styles.pushHeader}>
+            <Bell size={18} color={colors.primary} strokeWidth={2.3} />
+            <Text style={styles.pushTitle}>Alertas deste veículo</Text>
+          </View>
+          <Text style={styles.pushText}>
+            Receba notificações quando houver novidades ou ofertas para este modelo.
+          </Text>
+          <ActionButton
+            title="Ativar notificações"
+            variant="secondary"
+            onPress={() => {
+              requestPushPermission().then(() => setShowPushPrompt(false));
+            }}
+          />
         </FadeSlideIn>
       ) : null}
 
@@ -304,5 +337,28 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     color: colors.successText,
+  },
+  pushCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: 16,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  pushHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  pushTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: colors.textPrimary,
+  },
+  pushText: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.textSecondary,
   },
 });

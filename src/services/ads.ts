@@ -1,5 +1,6 @@
 import mobileAds, {
   AdEventType,
+  AppOpenAd,
   InterstitialAd,
   TestIds,
 } from 'react-native-google-mobile-ads';
@@ -44,16 +45,53 @@ export function initAds(): () => void {
   });
 }
 
-/** Tenta exibir o anúncio de abertura (App Open) sem travar a splash. */
+/** Tenta exibir o anúncio de abertura (App Open) via Hotfy ou TestIds sem travar a splash. */
 export async function showBootAppOpenAd(): Promise<void> {
   try {
     await Promise.race([
       loadAndShowBootAd(),
-      new Promise<void>(resolve => setTimeout(resolve, 1800)),
+      new Promise<void>(resolve => setTimeout(resolve, 1500)),
     ]);
   } catch {
-    // Continua normalmente caso não haja preenchimento ou unidade configurada.
+    // Segue para fallback de teste abaixo.
   }
+
+  await new Promise<void>(resolve => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+
+    const timeout = setTimeout(finish, 2000);
+    try {
+      const appOpen = AppOpenAd.createForAdRequest(TestIds.APP_OPEN);
+      const unsubLoaded = appOpen.addAdEventListener(AdEventType.LOADED, () => {
+        clearTimeout(timeout);
+        unsubLoaded();
+        try {
+          appOpen.show();
+        } catch {
+          finish();
+        }
+      });
+      const unsubClosed = appOpen.addAdEventListener(AdEventType.CLOSED, () => {
+        unsubClosed();
+        trackEvent('ad_app_open_shown', { testMode: true });
+        finish();
+      });
+      const unsubError = appOpen.addAdEventListener(AdEventType.ERROR, () => {
+        clearTimeout(timeout);
+        unsubError();
+        finish();
+      });
+      appOpen.load();
+    } catch {
+      clearTimeout(timeout);
+      finish();
+    }
+  });
 }
 
 /** Pré-carrega um Interstitial de teste para a transição do quiz ao resultado. */
