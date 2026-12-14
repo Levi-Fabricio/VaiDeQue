@@ -22,14 +22,20 @@ const budgetCaps: Record<BudgetId, number> = {
 const passengerMinimums: Record<PassengersId, number> = {
   one: 1,
   two: 2,
-  three_plus: 3,
+  three_four: 3,
+  five: 5,
 };
 
 function distanceScore(vehicle: Vehicle, answers: QuizAnswers): number {
-  if (answers.distance === 'short') {
-    if (vehicle.category === 'bike_eletrica') return 25;
+  if (answers.distance === 'very_short') {
+    if (vehicle.category === 'bike_eletrica') return 26;
     if (vehicle.category === 'moto') return 18;
-    return 10;
+    return 8;
+  }
+  if (answers.distance === 'short') {
+    if (vehicle.category === 'bike_eletrica') return 24;
+    if (vehicle.category === 'moto') return 20;
+    return 12;
   }
   if (answers.distance === 'medium') {
     if (vehicle.category === 'moto') return 24;
@@ -43,6 +49,11 @@ function distanceScore(vehicle: Vehicle, answers: QuizAnswers): number {
 function challengeScore(vehicle: Vehicle, answers: QuizAnswers): number {
   if (answers.challenge === 'parking') return vehicle.parkingScore * 6;
   if (answers.challenge === 'cargo') return vehicle.cargoScore * 6;
+  if (answers.challenge === 'weather') {
+    if (vehicle.category === 'carro') return 30;
+    if (vehicle.category === 'moto') return 12;
+    return 6;
+  }
   return vehicle.economyScore * 6;
 }
 
@@ -63,6 +74,8 @@ function buildReasons(vehicle: Vehicle, answers: QuizAnswers): string[] {
     reasons.push('Muito fácil de estacionar');
   } else if (answers.challenge === 'cargo' && vehicle.cargoScore >= 4) {
     reasons.push('Bom espaço para compras e bagagem');
+  } else if (answers.challenge === 'weather' && vehicle.category === 'carro') {
+    reasons.push('Cabine fechada contra chuva e calor');
   } else if (answers.challenge === 'economy' && vehicle.economyScore >= 4) {
     reasons.push('Baixo custo por quilômetro');
   } else {
@@ -83,13 +96,16 @@ function describeEmptyReason(answers: QuizAnswers): string {
     return 'Motos comportam no máximo 2 pessoas. Para 3 ou mais ocupantes, considere carros.';
   }
   if (answers.categoryPreference === 'bike_eletrica' && answers.distance === 'long') {
-    return 'Para trajetos longos ou com rodovia (30+ km/dia), recomendamos considerar motos ou carros.';
+    return 'Para trajetos longos ou com rodovia (35+ km/dia), recomendamos considerar motos ou carros.';
   }
   if (maxBudget <= 25000 && minSeats > 2) {
     return 'Com orçamento de até R$ 25.000 não há veículos no catálogo para 3 ou mais pessoas.';
   }
   if (answers.categoryPreference === 'carro' && maxBudget < 74500) {
     return 'Os carros do catálogo partem de R$ 74.500. Aumente o orçamento ou inclua motos e bikes elétricas.';
+  }
+  if (minSeats === 5 && maxBudget < 74500) {
+    return 'Veículos para 5 pessoas partem de R$ 74.500 no catálogo.';
   }
   return 'Nenhum veículo do catálogo atende a todas as restrições combinadas. Revise suas respostas.';
 }
