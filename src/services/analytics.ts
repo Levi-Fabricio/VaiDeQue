@@ -50,10 +50,17 @@ function runWhenReady(action: () => void) {
 
 /** Registra visualização de tela no SDK da Hotfy com proteção contra erro de boot. */
 export function trackScreenView(screenName: string, properties?: Record<string, unknown>) {
-  runWhenReady(() => Hotfy.screen(screenName, properties));
+  runWhenReady(() => {
+    Hotfy.screen(screenName, properties);
+    console.info(`[Hotfy] screen: ${screenName}`, properties ?? {});
+  });
 }
 
-/** Registra um evento customizado no SDK da Hotfy. */
+/** Registra um evento customizado no SDK da Hotfy e envia o lote para inspeção. */
 export function trackEvent(eventName: string, properties?: Record<string, unknown>) {
-  runWhenReady(() => Hotfy.track(eventName, properties));
+  runWhenReady(() => {
+    Hotfy.track(eventName, properties);
+    console.info(`[Hotfy] track: ${eventName}`, properties ?? {});
+    Hotfy.flush().catch(() => {});
+  });
 }
