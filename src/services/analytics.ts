@@ -4,7 +4,7 @@ import { Hotfy } from '@hotfyllc/sdk';
 let startup: Promise<void> | undefined;
 let ready = false;
 
-/** Inicializa o SDK da Hotfy uma única vez no ciclo de vida do app. */
+/** Inicializa o SDK da Hotfy com Analytics, Ads e Device Token habilitados. */
 export function initHotfy(): Promise<void> {
   const apiKey = process.env.EXPO_PUBLIC_HOTFY_API_KEY;
   if (!apiKey) {
@@ -12,7 +12,11 @@ export function initHotfy(): Promise<void> {
     return Promise.resolve();
   }
 
-  startup ??= Hotfy.init({ apiKey, storage: AsyncStorage, ads: false })
+  startup ??= Hotfy.init({
+    apiKey,
+    storage: AsyncStorage,
+    deviceToken: {},
+  })
     .then(() => {
       ready = true;
       console.info('SDK Hotfy inicializado.');

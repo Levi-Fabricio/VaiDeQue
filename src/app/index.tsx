@@ -4,8 +4,10 @@ import { router } from 'expo-router';
 import { Route } from 'lucide-react-native';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
-import { startRoute } from '../services/session';
+import { showBootAppOpenAd } from '../services/ads';
 import { trackScreenView } from '../services/analytics';
+import { getInitialPushPath } from '../services/push';
+import { startRoute } from '../services/session';
 import { colors, radius } from '../theme/tokens';
 
 const MIN_SPLASH_MS = 2200;
@@ -108,9 +110,10 @@ export default function Splash() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([startRoute(), wait(MIN_SPLASH_MS)])
-      .then(([path]) => {
-        if (active) router.replace(path);
+    Promise.all([startRoute(), getInitialPushPath(), showBootAppOpenAd(), wait(MIN_SPLASH_MS)])
+      .then(([defaultPath, pushPath]) => {
+        if (!active) return;
+        router.replace((pushPath ?? defaultPath) as never);
       })
       .catch(() => {
         if (active) setFailed(true);
