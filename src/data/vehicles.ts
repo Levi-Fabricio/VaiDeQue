@@ -1,3 +1,4 @@
+import catalog from './catalog.json';
 import type { ImageSourcePropType } from 'react-native';
 
 export type VehicleCategory = 'carro' | 'moto' | 'bike_eletrica';
@@ -7,7 +8,7 @@ export interface Vehicle {
   name: string;
   kind: 'Carro' | 'Moto' | 'Bicicleta Elétrica';
   category: VehicleCategory;
-  image: ImageSourcePropType;
+  image?: ImageSourcePropType;
   priceBrl: number;
   priceLabel: string;
   seats: number;
@@ -233,11 +234,34 @@ const vehicleList: readonly Vehicle[] = [
   },
 ];
 
+
+const additionalVehicles = catalog.map((item): Vehicle => {
+  const category = item.kind === 'Carro' ? 'carro' : item.kind === 'Moto' ? 'moto' : 'bike_eletrica';
+  return {
+    id: item.id,
+    name: item.name,
+    kind: category === 'bike_eletrica' ? 'Bicicleta Elétrica' : category === 'moto' ? 'Moto' : 'Carro',
+    category,
+    priceBrl: item.price,
+    priceLabel: item.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }) + ' · ' + item.source,
+    seats: item.seats,
+    rangeOrEconomy: item.detail,
+    parkingScore: category === 'carro' ? 2 : 5,
+    cargoScore: item.use === 'familia' ? 5 : category === 'carro' ? 4 : 1,
+    economyScore: category === 'bike_eletrica' ? 5 : category === 'moto' ? 4 : 2,
+    highwayCapable: category === 'carro' || (category === 'moto' && item.use === 'estrada'),
+    highlight: item.detail,
+    detail: item.detail,
+    url: item.url,
+  };
+});
+export const allVehicles: readonly Vehicle[] = [...vehicleList, ...additionalVehicles];
+
 export const vehicles: Record<string, Vehicle> = Object.fromEntries(
-  vehicleList.map(vehicle => [vehicle.id, vehicle]),
+  allVehicles.map(vehicle => [vehicle.id, vehicle]),
 );
 
-export const allVehicles: readonly Vehicle[] = vehicleList;
+
 
 export type VehicleId = string;
 

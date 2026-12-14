@@ -43,9 +43,7 @@ export default function Detail() {
       </View>
 
       <FadeSlideIn style={styles.heroCard}>
-        <View style={styles.photoBox}>
-          <Image source={vehicle.image} style={styles.photo} resizeMode="cover" />
-        </View>
+        {vehicle.image && <View style={styles.photoBox}><Image source={vehicle.image} style={styles.photo} resizeMode="cover" /></View>}
         <View style={styles.heroRow}>
           <VehicleBadge category={vehicle.category} size="md" />
           <View style={styles.heroInfo}>

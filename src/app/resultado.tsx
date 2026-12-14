@@ -81,9 +81,7 @@ export default function Result() {
           ) : null}
         </View>
 
-        <View style={styles.photoBox}>
-          <Image source={vehicle.image} style={styles.photo} resizeMode="cover" />
-        </View>
+        {vehicle.image && <View style={styles.photoBox}><Image source={vehicle.image} style={styles.photo} resizeMode="cover" /></View>}
 
         <View style={styles.vehicleRow}>
           <VehicleBadge category={vehicle.category} size="lg" />

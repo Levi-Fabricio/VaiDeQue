@@ -22,7 +22,7 @@ const budgetCaps: Record<BudgetId, number> = {
 const passengerMinimums: Record<PassengersId, number> = {
   one: 1,
   two: 2,
-  three_four: 3,
+  three_four: 4,
   five: 5,
 };
 
@@ -86,7 +86,6 @@ function buildReasons(vehicle: Vehicle, answers: QuizAnswers): string[] {
 }
 
 function describeEmptyReason(answers: QuizAnswers): string {
-  const maxBudget = budgetCaps[answers.budget];
   const minSeats = passengerMinimums[answers.passengers];
 
   if (answers.categoryPreference === 'bike_eletrica' && minSeats > 1) {
@@ -97,15 +96,6 @@ function describeEmptyReason(answers: QuizAnswers): string {
   }
   if (answers.categoryPreference === 'bike_eletrica' && answers.distance === 'long') {
     return 'Para trajetos longos ou com rodovia (35+ km/dia), recomendamos considerar motos ou carros.';
-  }
-  if (maxBudget <= 25000 && minSeats > 2) {
-    return 'Com orçamento de até R$ 25.000 não há veículos no catálogo para 3 ou mais pessoas.';
-  }
-  if (answers.categoryPreference === 'carro' && maxBudget < 74500) {
-    return 'Os carros do catálogo partem de R$ 74.500. Aumente o orçamento ou inclua motos e bikes elétricas.';
-  }
-  if (minSeats === 5 && maxBudget < 74500) {
-    return 'Veículos para 5 pessoas partem de R$ 74.500 no catálogo.';
   }
   return 'Nenhum veículo do catálogo atende a todas as restrições combinadas. Revise suas respostas.';
 }
