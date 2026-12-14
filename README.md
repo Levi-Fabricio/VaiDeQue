@@ -4,7 +4,7 @@ Aplicativo Android que recomenda carros e motos a partir da rotina, do orçament
 
 ## Estado atual
 
-Etapa 1 implementada com Expo Router. No primeiro uso, percorra as duas páginas de onboarding e as três perguntas do quiz. Voltar preserva a resposta marcada. Abra o detalhe do veículo, retorne ao resultado e siga para a home. Feche e reabra para conferir o último resultado ou refazer o quiz. O catálogo e a seleção são demonstrativos, com um carro e uma moto.
+O quiz reúne cinco perguntas sobre orçamento, ocupantes, categoria, trajeto e dificuldade. O catálogo local reúne 20 carros, 20 motos e duas bicicletas elétricas. Orçamento, lugares e categoria são filtros obrigatórios. O trajeto e a dificuldade ordenam as opções elegíveis, com desempate por preço. A home recupera a lista salva. Carros e motos têm valores demonstrativos e lotação da configuração representada. As e-bikes usam preços sugeridos consultados no site da Caloi em 14/12/2026.
 
 ## Fluxo e critérios de aceite
 

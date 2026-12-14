@@ -4,11 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Page } from '../components/Page';
 import { saveResult } from '../services/session';
 
-const questions = [
-  { title: 'Como você costuma se deslocar?', options: ['Sozinho', 'Com dois ou mais passageiros'] },
-  { title: 'Qual é a principal dificuldade?', options: ['Estacionar', 'Transportar compras ou bagagem'] },
-  { title: 'Quais veículos quer considerar?', options: ['Carros e motos', 'Só carros', 'Só motos'] },
-];
+import { questions, recommend } from '../data/vehicles';
 export default function Quiz() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -23,12 +19,15 @@ export default function Quiz() {
   }, [step]));
   async function advance() {
     if (step < questions.length - 1) { setStep(step + 1); return; }
-    if (answers[0] === 1 && answers[2] === 2) {
-      Alert.alert('Nenhum exemplo atende ao perfil', 'A moto não comporta dois passageiros além do condutor. Revise suas respostas.');
+    const ids = recommend(answers);
+    if (!ids.length) {
+      Alert.alert('Nenhum veículo atende aos filtros', 'Revise o orçamento, o número de pessoas ou a categoria.', [
+        { text: 'Revisar respostas', onPress: () => setStep(0) },
+      ]);
       return;
     }
-    const id = answers[2] === 1 || answers[0] === 1 || (answers[2] === 0 && answers[1] === 1) ? 'carro' : 'moto';
-    try { await saveResult(id); router.replace({ pathname: '/resultado', params: { id } }); }
+    const id = ids.join(',');
+    try { await saveResult(id);  router.replace({ pathname: '/resultado', params: { id } }); }
     catch { Alert.alert('Não foi possível salvar. Tente novamente.'); }
   }
   return <Page title={question.title}>
@@ -38,7 +37,7 @@ export default function Quiz() {
     </View>
     {question.options.map((option, index) => <Button key={option} title={answers[step] === index ? '✓ ' + option : option}
       onPress={() => setAnswers(current => { const next = [...current]; next[step] = index; return next; })} />)}
-    <Button disabled={answers[step] === undefined} title={step === 2 ? 'Ver resultado' : 'Continuar'} onPress={advance} />
+    <Button disabled={answers[step] === undefined} title={step === questions.length - 1 ? 'Ver resultado' : 'Continuar'} onPress={advance} />
     {step > 0 ? <Button title="Voltar" onPress={() => setStep(step - 1)} /> : router.canGoBack() && <Button title="Voltar" onPress={() => router.back()} />}
   </Page>;
 }
