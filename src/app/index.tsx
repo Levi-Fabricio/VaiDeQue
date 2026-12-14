@@ -5,6 +5,7 @@ import { Route } from 'lucide-react-native';
 import { Page } from '../components/Page';
 import { ActionButton } from '../components/PrimaryButton';
 import { startRoute } from '../services/session';
+import { trackScreenView } from '../services/analytics';
 import { colors, radius } from '../theme/tokens';
 
 const MIN_SPLASH_MS = 2200;
@@ -100,6 +101,10 @@ export default function Splash() {
       barLoop.stop();
     };
   }, [barTranslate, logoOpacity, logoScale, pulseOpacity, pulseScale, textOpacity, textTranslate]);
+
+  useEffect(() => {
+    trackScreenView('Splash');
+  }, []);
 
   useEffect(() => {
     let active = true;
