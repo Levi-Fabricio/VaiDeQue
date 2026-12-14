@@ -1,4 +1,4 @@
-import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react-native';
 import { FadeSlideIn } from '../components/AnimatedSection';
@@ -29,9 +29,16 @@ export default function Detail() {
       </View>
 
       <FadeSlideIn style={styles.heroCard}>
-        <VehicleBadge category={vehicle.category} size="lg" />
-        <Text style={styles.categoryTag}>{vehicle.kind.toUpperCase()}</Text>
-        <Text style={styles.title}>{vehicle.name}</Text>
+        <View style={styles.photoBox}>
+          <Image source={vehicle.image} style={styles.photo} resizeMode="cover" />
+        </View>
+        <View style={styles.heroRow}>
+          <VehicleBadge category={vehicle.category} size="md" />
+          <View style={styles.heroInfo}>
+            <Text style={styles.categoryTag}>{vehicle.kind.toUpperCase()}</Text>
+            <Text style={styles.title}>{vehicle.name}</Text>
+          </View>
+        </View>
         <Text style={styles.subtitle}>{vehicle.highlight}</Text>
       </FadeSlideIn>
 
@@ -105,17 +112,36 @@ const styles = StyleSheet.create({
   heroCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    padding: 20,
-    gap: 10,
+    padding: 16,
+    gap: 12,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  photoBox: {
+    width: '100%',
+    height: 190,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+    overflow: 'hidden',
+  },
+  photo: {
+    width: '100%',
+    height: '100%',
+  },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  heroInfo: {
+    flex: 1,
+    gap: 2,
   },
   categoryTag: {
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1,
     color: colors.primary,
-    marginTop: 4,
   },
   title: {
     fontSize: 26,

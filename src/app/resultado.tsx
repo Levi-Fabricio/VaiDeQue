@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Check, ChevronRight, Sparkles } from 'lucide-react-native';
 import { AdBannerSlot } from '../components/AdBannerSlot';
@@ -53,6 +53,10 @@ export default function Result() {
               <Text style={styles.matchText}>{primary.matchPercent}% compatível</Text>
             </View>
           ) : null}
+        </View>
+
+        <View style={styles.photoBox}>
+          <Image source={vehicle.image} style={styles.photo} resizeMode="cover" />
         </View>
 
         <View style={styles.vehicleRow}>
@@ -184,6 +188,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
+  },
+  photoBox: {
+    width: '100%',
+    height: 160,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+    overflow: 'hidden',
+  },
+  photo: {
+    width: '100%',
+    height: '100%',
   },
   vehicleInfo: {
     flex: 1,

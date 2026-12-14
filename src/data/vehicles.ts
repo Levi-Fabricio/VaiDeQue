@@ -1,3 +1,5 @@
+import type { ImageSourcePropType } from 'react-native';
+
 export type VehicleCategory = 'carro' | 'moto' | 'bike_eletrica';
 
 export interface Vehicle {
@@ -5,6 +7,7 @@ export interface Vehicle {
   name: string;
   kind: 'Carro' | 'Moto' | 'Bicicleta Elétrica';
   category: VehicleCategory;
+  image: ImageSourcePropType;
   priceBrl: number;
   priceLabel: string;
   seats: number;
@@ -24,6 +27,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Caloi Mobylete Elétrica',
     kind: 'Bicicleta Elétrica',
     category: 'bike_eletrica',
+    image: require('../../assets/vehicles/caloi-mobylete-eletrica.jpg'),
     priceBrl: 7490,
     priceLabel: 'R$ 7.490',
     seats: 1,
@@ -42,6 +46,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Sense Breeze',
     kind: 'Bicicleta Elétrica',
     category: 'bike_eletrica',
+    image: require('../../assets/vehicles/sense-breeze.jpg'),
     priceBrl: 8990,
     priceLabel: 'R$ 8.990',
     seats: 1,
@@ -60,6 +65,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Lev E-Bike Cruiser',
     kind: 'Bicicleta Elétrica',
     category: 'bike_eletrica',
+    image: require('../../assets/vehicles/lev-ebike-cruiser.jpg'),
     priceBrl: 9490,
     priceLabel: 'R$ 9.490',
     seats: 1,
@@ -78,6 +84,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Caloi E-Vibe City Tour',
     kind: 'Bicicleta Elétrica',
     category: 'bike_eletrica',
+    image: require('../../assets/vehicles/caloi-evibe-city-tour.jpg'),
     priceBrl: 12990,
     priceLabel: 'R$ 12.990',
     seats: 1,
@@ -96,6 +103,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Honda Biz 125',
     kind: 'Moto',
     category: 'moto',
+    image: require('../../assets/vehicles/honda-biz-125.jpg'),
     priceBrl: 14900,
     priceLabel: 'R$ 14.900',
     seats: 2,
@@ -114,6 +122,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Honda CG 160 Fan',
     kind: 'Moto',
     category: 'moto',
+    image: require('../../assets/vehicles/honda-cg-160.jpg'),
     priceBrl: 17500,
     priceLabel: 'R$ 17.500',
     seats: 2,
@@ -132,6 +141,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Yamaha NMax 160',
     kind: 'Moto',
     category: 'moto',
+    image: require('../../assets/vehicles/yamaha-nmax-160.jpg'),
     priceBrl: 21800,
     priceLabel: 'R$ 21.800',
     seats: 2,
@@ -150,6 +160,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Renault Kwid Zen',
     kind: 'Carro',
     category: 'carro',
+    image: require('../../assets/vehicles/renault-kwid-zen.jpg'),
     priceBrl: 74500,
     priceLabel: 'R$ 74.500',
     seats: 5,
@@ -168,6 +179,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Fiat Mobi Like',
     kind: 'Carro',
     category: 'carro',
+    image: require('../../assets/vehicles/fiat-mobi-like.jpg'),
     priceBrl: 74990,
     priceLabel: 'R$ 74.990',
     seats: 5,
@@ -186,6 +198,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'Hyundai HB20 Sense',
     kind: 'Carro',
     category: 'carro',
+    image: require('../../assets/vehicles/hyundai-hb20-sense.jpg'),
     priceBrl: 88990,
     priceLabel: 'R$ 88.990',
     seats: 5,
@@ -204,6 +217,7 @@ const vehicleList: readonly Vehicle[] = [
     name: 'BYD Dolphin Mini',
     kind: 'Carro',
     category: 'carro',
+    image: require('../../assets/vehicles/byd-dolphin-mini.jpg'),
     priceBrl: 115800,
     priceLabel: 'R$ 115.800',
     seats: 4,
