@@ -12,8 +12,10 @@ const questions = [
 export default function Quiz() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
+  const [canGoBack, setCanGoBack] = useState(false);
   const question = questions[step];
   useFocusEffect(useCallback(() => {
+    setCanGoBack(router.canGoBack());
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       if (step === 0) return false;
       setStep(step - 1);
@@ -39,6 +41,6 @@ export default function Quiz() {
     {question.options.map((option, index) => <Button key={option} title={answers[step] === index ? '✓ ' + option : option}
       onPress={() => setAnswers(current => { const next = [...current]; next[step] = index; return next; })} />)}
     <Button disabled={answers[step] === undefined} title={step === 2 ? 'Ver resultado' : 'Continuar'} onPress={advance} />
-    {step > 0 ? <Button title="Voltar" onPress={() => setStep(step - 1)} /> : router.canGoBack() && <Button title="Voltar" onPress={() => router.back()} />}
+    {step > 0 ? <Button title="Voltar" onPress={() => setStep(step - 1)} /> : canGoBack && <Button title="Voltar" onPress={() => router.back()} />}
   </Page>;
 }

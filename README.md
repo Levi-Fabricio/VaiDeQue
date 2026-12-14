@@ -49,3 +49,11 @@ npm start
 - [ ] README atualizado com instruções do zero e decisões técnicas da versão entregue.
 - [ ] Link da build Android gerada pelo EAS e instalável pelo Expo, com Debug Hotfy habilitado.
 - [ ] Convite ao projeto Firebase para o endereço do avaliador indicado no desafio.
+
+## Build Android de desenvolvimento
+
+Na branch da integração, copie `.env.example` para `.env.local` e preencha a chave de aplicativo da Hotfy fornecida para o desafio. O SDK inicializa na abertura, e o botão flutuante do Debug Console permite conferir os logs no aparelho. A orquestração de anúncios fica desativada até a etapa de monetização.
+
+Para compilar na nuvem, autentique o EAS CLI na conta Expo e vincule este repositório ao projeto Expo com `npx eas-cli@latest init`. Configure `EXPO_PUBLIC_HOTFY_API_KEY` no ambiente EAS `development`. O perfil já define o ID de aplicativo de teste do AdMob para Android.
+
+Execute `npx eas-cli@latest build --platform android --profile development` e instale o APK pelo link do EAS. Inicie o Metro com `npx expo start --dev-client` e abra o projeto no celular. Confira o botão flutuante e a mensagem de inicialização do SDK no console.
