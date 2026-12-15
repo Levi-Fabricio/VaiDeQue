@@ -20,6 +20,17 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "react-native-google-mobile-ads"
+    ],
+    "scheme": "vaideque",
+    "owner": "levifabricios-team",
+    "extra": {
+      "eas": {
+        "projectId": "fc964566-e225-4f04-bfbd-d27f839457b3"
+      }
     }
   }
 }
