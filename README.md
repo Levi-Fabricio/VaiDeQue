@@ -72,6 +72,21 @@ npx eas-cli@latest build --platform android --profile development
 npx eas-cli@latest build --platform android --profile preview
 ```
 
+## Decisões humanas, design e motivações técnicas
+
+### Direcionamento de produto e design
+- **Tema e escopo (`VaiDeQuê?`):** escolha humana por um app de mobilidade que compara **carros, motos e bicicletas elétricas** a partir de dores reais do cotidiano (orçamento, número de ocupantes, distância diária, trânsito/vaga, bagagem, economia e proteção contra chuva/calor).
+- **Quiz equilibrado (5×4) e catálogo ampliado:** definição de **5 perguntas com 4 opções** em todas elas, além da inclusão de bicicletas elétricas populares no Brasil e modelos variados em `src/data/catalog.json` com fotos locais (`assets/vehicles/`) para garantir carregamento imediato e offline-safe.
+- **Identidade visual via Figma + animações:** prototipação guiada por prompt no Figma (tema claro `#F8FAFC`, azul `#2563EB` / `#123DAE` e destaques em verde `#065F46`, especificando as 6 telas e espaços reservados para anúncios), complementada por animações nativas (`Animated`) em todas as telas, tempo mínimo de exibição na Splash (2,2 s) e símbolo oficial em vetor (`BrandLogo.tsx`).
+- **Experiência de anúncios e push:** banner fixado no rodapé da Home e do Resultado para visibilidade imediata sem rolar a página; pedido de permissão de notificações exibido **contextualmente na tela de Resultado** (em vez de interromper na abertura do app).
+
+### Motivação das escolhas tecnológicas
+- **React Native + Expo (SDK 58) + TypeScript estrito (sem `any`):** base exigida pelo desafio, permitindo tipagem segura de ponta a ponta e compilação reproduzível em nuvem via **EAS Build** (`development` para iterar rápido com Metro e `preview` para APK standalone instalável com Debug Console ativo).
+- **Expo Router (`src/app/`):** roteamento declarativo baseado em arquivos que simplifica deep links vindos de notificações push (`/resultado`, `/detalhe`, `/home`, `/quiz`).
+- **Motor local em TypeScript + `AsyncStorage`:** regras determinísticas de filtro e ranking em `src/services/recommendation.ts` garantem respostas previsíveis, tratamento claro quando nenhuma opção atende aos filtros e persistência imediata do onboarding e do último resultado após fechar o app.
+- **Camada de serviços isolada (`analytics.ts`, `ads.ts`, `push.ts`):** desacopla `@hotfyllc/sdk`, `react-native-google-mobile-ads` e `expo-notifications` das telas. O uso de `requireOptionalNativeModule` em `push.ts` evita falhas caso o JS rode em uma build nativa anterior, e `try/catch` / timeouts impedem que falhas de rede ou de preenchimento de anúncios travem a navegação.
+- **Segurança e CI/CD:** chaves e IDs mantidos fora do código (`.env.local` e variáveis do EAS); `google-services.json` ignorado no Git (`.gitignore`) e incluído no build via `.easignore`; fluxo com branches, Pull Requests e GitHub Actions rodando `tsc --noEmit` e `expo lint`.
+
 ## Checklist de entrega
 
 - [x] Fluxo completo com persistência, quiz 5×4, catálogo com bikes elétricas e identidade visual.
