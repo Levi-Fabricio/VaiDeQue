@@ -77,5 +77,5 @@ npx eas-cli@latest build --platform android --profile preview
 - [x] Fluxo completo com persistência, quiz 5×4, catálogo com bikes elétricas e identidade visual.
 - [x] Integração com `@hotfyllc/sdk`, `@hotfyllc/debug-console-rn` e eventos de funil.
 - [x] Anúncios com `TestIds` e integração de push preparada com `Hotfy.attachPush`.
-- [ ] Adicionar `google-services.json` na raiz e gerar APK final (`preview`) no EAS.
+- [x] Adicionar `google-services.json` na raiz e gerar APK final (`preview`) no EAS.
 - [ ] Convidar o avaliador no repositório privado GitHub e no projeto Firebase.
