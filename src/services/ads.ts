@@ -12,26 +12,31 @@ import {
 } from '@hotfyllc/sdk';
 import { trackEvent } from './analytics';
 
-let adsInitialized = false;
+let adsInitPromise: Promise<void> | null = null;
 let interstitialInstance: InterstitialAd | null = null;
 let interstitialLoaded = false;
 
+function ensureMobileAdsReady(): Promise<void> {
+  adsInitPromise ??= mobileAds()
+    .initialize()
+    .then(() => {
+      console.info('[Ads] Google Mobile Ads inicializado.');
+    })
+    .catch(() => {
+      // Mantém o fluxo mesmo se o SDK de anúncios falhar ao iniciar.
+    });
+  return adsInitPromise;
+}
+
 /** Inicializa o Google Mobile Ads e conecta impressões ao SDK da Hotfy. */
 export function initAds(): () => void {
-  if (!adsInitialized) {
-    adsInitialized = true;
-    mobileAds()
-      .initialize()
-      .then(() => {
-        console.info('[Ads] Google Mobile Ads inicializado.');
-      })
-      .catch(() => {});
+  ensureMobileAdsReady().then(() => {
     try {
       startAdPreload();
     } catch {
       // Ignora caso a orquestração remota ainda não tenha unidades configuradas.
     }
-  }
+  });
 
   return Hotfy.on('impression', event => {
     try {
@@ -45,8 +50,10 @@ export function initAds(): () => void {
   });
 }
 
-/** Tenta exibir o anúncio de abertura (App Open) via Hotfy ou TestIds sem travar a splash. */
+/** Tenta exibir o anúncio de abertura (App Open) após o SDK estar pronto, sem travar a splash. */
 export async function showBootAppOpenAd(): Promise<void> {
+  await ensureMobileAdsReady();
+
   try {
     await Promise.race([
       loadAndShowBootAd(),
@@ -65,57 +72,62 @@ export async function showBootAppOpenAd(): Promise<void> {
     };
 
     const timeout = setTimeout(finish, 2000);
-    try {
-      const appOpen = AppOpenAd.createForAdRequest(TestIds.APP_OPEN);
-      const unsubLoaded = appOpen.addAdEventListener(AdEventType.LOADED, () => {
-        clearTimeout(timeout);
-        unsubLoaded();
-        try {
-          appOpen.show();
-        } catch {
+    setTimeout(() => {
+      try {
+        const appOpen = AppOpenAd.createForAdRequest(TestIds.APP_OPEN);
+        const unsubLoaded = appOpen.addAdEventListener(AdEventType.LOADED, () => {
+          clearTimeout(timeout);
+          unsubLoaded();
+          try {
+            appOpen.show();
+          } catch {
+            finish();
+          }
+        });
+        const unsubClosed = appOpen.addAdEventListener(AdEventType.CLOSED, () => {
+          unsubClosed();
+          trackEvent('ad_app_open_shown', { testMode: true });
           finish();
-        }
-      });
-      const unsubClosed = appOpen.addAdEventListener(AdEventType.CLOSED, () => {
-        unsubClosed();
-        trackEvent('ad_app_open_shown', { testMode: true });
-        finish();
-      });
-      const unsubError = appOpen.addAdEventListener(AdEventType.ERROR, () => {
+        });
+        const unsubError = appOpen.addAdEventListener(AdEventType.ERROR, () => {
+          clearTimeout(timeout);
+          unsubError();
+          finish();
+        });
+        appOpen.load();
+      } catch {
         clearTimeout(timeout);
-        unsubError();
         finish();
-      });
-      appOpen.load();
-    } catch {
-      clearTimeout(timeout);
-      finish();
-    }
+      }
+    }, 150);
   });
 }
 
 /** Pré-carrega um Interstitial de teste para a transição do quiz ao resultado. */
 export function preloadQuizInterstitial(): void {
   if (interstitialInstance) return;
-  try {
-    const ad = InterstitialAd.createForAdRequest(TestIds.INTERSTITIAL);
-    interstitialInstance = ad;
-    ad.addAdEventListener(AdEventType.LOADED, () => {
-      interstitialLoaded = true;
-    });
-    ad.addAdEventListener(AdEventType.CLOSED, () => {
-      interstitialLoaded = false;
+  ensureMobileAdsReady().then(() => {
+    if (interstitialInstance) return;
+    try {
+      const ad = InterstitialAd.createForAdRequest(TestIds.INTERSTITIAL);
+      interstitialInstance = ad;
+      ad.addAdEventListener(AdEventType.LOADED, () => {
+        interstitialLoaded = true;
+      });
+      ad.addAdEventListener(AdEventType.CLOSED, () => {
+        interstitialLoaded = false;
+        interstitialInstance = null;
+      });
+      ad.addAdEventListener(AdEventType.ERROR, () => {
+        interstitialLoaded = false;
+        interstitialInstance = null;
+      });
+      ad.load();
+    } catch {
       interstitialInstance = null;
-    });
-    ad.addAdEventListener(AdEventType.ERROR, () => {
       interstitialLoaded = false;
-      interstitialInstance = null;
-    });
-    ad.load();
-  } catch {
-    interstitialInstance = null;
-    interstitialLoaded = false;
-  }
+    }
+  });
 }
 
 /** Exibe o Interstitial (via Hotfy ou TestIds) ao concluir o quiz, sem bloquear em falha. */

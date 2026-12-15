@@ -70,24 +70,32 @@ export function attachHotfyPush(navigate: (path: string) => void): () => void {
   const mod = loadNotificationsModule();
   if (!mod) return () => {};
 
-  try {
-    return Hotfy.attachPush({
-      notifications: createAdapter(mod),
-      navigate,
-      routes: pushRoutes,
-      requestPermission: false,
-      foreground: 'banner',
-      coldStart: 'track',
-      onOpen: data => {
-        trackEvent('push_opened', {
-          campaignId: data.campaignId,
-          targetScreen: data.targetScreen ?? null,
-        });
-      },
-    });
-  } catch {
-    return () => {};
-  }
+  let cleanup: (() => void) | null = null;
+  const timer = setTimeout(() => {
+    try {
+      cleanup = Hotfy.attachPush({
+        notifications: createAdapter(mod),
+        navigate,
+        routes: pushRoutes,
+        requestPermission: false,
+        foreground: 'banner',
+        coldStart: 'track',
+        onOpen: data => {
+          trackEvent('push_opened', {
+            campaignId: data.campaignId,
+            targetScreen: data.targetScreen ?? null,
+          });
+        },
+      });
+    } catch {
+      cleanup = null;
+    }
+  }, 250);
+
+  return () => {
+    clearTimeout(timer);
+    cleanup?.();
+  };
 }
 
 /** Consulta o status atual da permissão de notificações sem abrir o prompt do sistema. */
